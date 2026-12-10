@@ -1,0 +1,31 @@
+{
+  "name": "estlc-osi",
+  "version": "1.0.0",
+  "description": "Application de chat client-serveur",
+  "main": "src/server/server2.js",
+  "scripts": {
+    "test": "mocha \"./src/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "blessed": "^0.1.81",
+    "blessed-contrib": "^4.11.0",
+    "chalk": "^4.1.2",
+    "debug": "^4.4.3",
+    "dotenv": "^16.6.1",
+    "inquirer": "^8.2.4",
+    "yargs": "^17.7.2"
+  },
+  "debug": {
+    "colors": {
+      "app:server": "blue",
+      "app:client": "green",
+      "app:messages": "magenta",
+      "app:clients": "yellow"
+    }
+  },
+  "devDependencies": {
+    "chai": "^6.2.1",
+    "mocha": "^11.7.5",
+    "sinon": "^21.0.0"
+  }
+}
