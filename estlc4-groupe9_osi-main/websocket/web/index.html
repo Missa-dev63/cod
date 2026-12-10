@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ESTLC Chat — WebSocket & Groupes (TD6)</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <!-- Écran de connexion -->
+    <div id="login-screen" class="login-overlay">
+        <div class="login-card">
+            <div class="brand">
+                <span class="brand-icon">💬</span>
+                <h1>ESTLC Messagerie</h1>
+                <p>TD6 — Socket.IO, SQLite & Groupes privés/publics</p>
+            </div>
+            <form id="login-form">
+                <label for="login-username">Nom d'utilisateur</label>
+                <input id="login-username" type="text" placeholder="Ex: alice" required autocomplete="off" />
+                <label for="login-password">Mot de passe (optionnel, haché bcrypt)</label>
+                <input id="login-password" type="password" placeholder="••••••••" />
+                <button type="submit" class="btn-primary">Se connecter</button>
+            </form>
+            <p id="login-error" class="error-text hidden"></p>
+        </div>
+    </div>
+
+    <!-- Application principale -->
+    <div id="app" class="app-layout hidden">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-badge">
+                    <span id="status-dot" class="dot online"></span>
+                    <div>
+                        <div id="current-username" class="username"></div>
+                        <div id="connection-label" class="status-label">En ligne</div>
+                    </div>
+                </div>
+                <button id="btn-logout" class="btn-danger-sm" title="Se déconnecter">Quitter</button>
+            </div>
+
+            <!-- Utilisateurs connectés -->
+            <section class="sidebar-section">
+                <div class="section-header">
+                    <h3>Utilisateurs (<span id="online-count">0</span>)</h3>
+                    <button id="btn-refresh-users" class="btn-ghost" title="Rafraîchir la liste">↻</button>
+                </div>
+                <ul id="users-list" class="item-list"></ul>
+            </section>
+
+            <!-- Groupes -->
+            <section class="sidebar-section">
+                <div class="section-header">
+                    <h3>Groupes</h3>
+                    <button id="btn-refresh-groups" class="btn-ghost" title="Rafraîchir les groupes">↻</button>
+                </div>
+                <form id="create-group-form" class="inline-form">
+                    <input id="new-group-name" type="text" placeholder="Nom du groupe..." required />
+                    <select id="new-group-visibility">
+                        <option value="public">Public</option>
+                        <option value="private">Privé</option>
+                    </select>
+                    <button type="submit" class="btn-accent">+</button>
+                </form>
+                <ul id="groups-list" class="item-list"></ul>
+            </section>
+
+            <!-- Gestion de session -->
+            <section class="sidebar-section session-controls">
+                <h3>Session SQLite</h3>
+                <div class="btn-grid">
+                    <button id="btn-save-session" class="btn-secondary">💾 Sauvegarder</button>
+                    <button id="btn-download-session" class="btn-secondary">⬇️ Télécharger</button>
+                    <button id="btn-delete-session" class="btn-danger-outline">🗑️ Supprimer</button>
+                </div>
+                <label class="debug-toggle">
+                    <input type="checkbox" id="toggle-debug" />
+                    <span>Mode Debug (<code>DEBUG=true</code>)</span>
+                </label>
+            </section>
+        </aside>
+
+        <main class="chat-main">
+            <header class="chat-header">
+                <div>
+                    <h2 id="chat-title"># Général (Broadcast)</h2>
+                    <p id="chat-subtitle" class="subtitle">Messages visibles par tous les utilisateurs connectés</p>
+                </div>
+                <div class="mode-tabs">
+                    <button id="tab-broadcast" class="tab active">Général</button>
+                    <button id="tab-private" class="tab">Privé</button>
+                </div>
+            </header>
+
+            <!-- Barre d'outils de groupe (visible lorsqu'un groupe est sélectionné) -->
+            <div id="group-toolbar" class="group-toolbar hidden">
+                <div class="toolbar-actions">
+                    <input id="group-target-user" type="text" placeholder="Pseudo cible..." />
+                    <input id="group-reason" type="text" placeholder="Raison (kick/ban)..." />
+                    <button id="btn-group-invite" class="btn-secondary">Inviter</button>
+                    <button id="btn-group-kick" class="btn-secondary">Kick</button>
+                    <button id="btn-group-ban" class="btn-danger-outline">Ban</button>
+                    <button id="btn-group-unban" class="btn-secondary">Unban</button>
+                    <button id="btn-group-members" class="btn-ghost">Membres</button>
+                    <button id="btn-group-states" class="btn-ghost">Évènements</button>
+                    <button id="btn-group-leave" class="btn-danger-sm">Quitter le groupe</button>
+                </div>
+            </div>
+
+            <!-- Timeline des messages -->
+            <div id="messages-container" class="messages-container"></div>
+
+            <!-- Zone d'envoi -->
+            <form id="message-form" class="message-composer">
+                <select id="private-recipient" class="hidden" aria-label="Destinataire privé">
+                    <option value="">Choisir un destinataire...</option>
+                </select>
+                <input id="message-input" type="text" placeholder="Écrivez un message..." autocomplete="off" required />
+                <button id="btn-send-msg" type="submit" class="btn-primary">Envoyer à tous</button>
+            </form>
+        </main>
+    </div>
+
+    <!-- Conteneur de notifications toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="logger.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

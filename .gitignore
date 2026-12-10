@@ -12,3 +12,8 @@ npm-debug.log*
 # Fichiers système
 .DS_Store
 Thumbs.db
+
+# Bases de données SQLite & exports de sessions
+*.sqlite
+*.db
+session_*.json
