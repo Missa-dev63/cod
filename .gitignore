@@ -17,3 +17,7 @@ Thumbs.db
 *.sqlite
 *.db
 session_*.json
+
+# Next.js build output
+.next/
+out/
